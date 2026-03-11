@@ -1,0 +1,11 @@
+services:
+  api2cursor:
+    build: .
+    container_name: api2cursor-ts
+    restart: always
+    ports:
+      - "3029:3029"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data

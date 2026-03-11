@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API → Cursor 管理面板</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+
+<!-- 登录 -->
+<div id="login">
+  <div class="login-card">
+    <div class="login-logo">⚡</div>
+    <h1>API → Cursor</h1>
+    <p>模型代理管理面板</p>
+    <div class="field">
+      <label>访问密钥</label>
+      <div class="input-wrap">
+        <input type="password" id="loginKey" placeholder="请输入 ACCESS_API_KEY" autocomplete="off"
+               onkeydown="if(event.key==='Enter')doLogin()">
+        <button class="eye" onclick="togglePwd('loginKey')" title="显示/隐藏">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="doLogin()" id="loginBtn">
+      <span>登 录</span>
+    </button>
+  </div>
+</div>
+
+<!-- 仪表盘 -->
+<div id="dashboard">
+  <header>
+    <div class="container header-inner">
+      <div class="header-left">
+        <span class="logo">⚡</span>
+        <h1>API → Cursor</h1>
+      </div>
+      <div class="header-right">
+        <span class="status" id="statusBadge" title="服务状态">
+          <span class="status-dot"></span>
+          <span id="statusText">检测中...</span>
+        </span>
+        <button class="btn btn-ghost btn-sm" onclick="doLogout()">退出</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 快速信息 -->
+    <div class="info-bar">
+      <div class="info-item">
+        <span class="info-label">服务地址</span>
+        <span class="info-value" id="serviceUrl">-</span>
+        <button class="btn-icon" onclick="copyServiceUrl()" title="复制">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        </button>
+      </div>
+      <div class="info-item">
+        <span class="info-label">已配置模型</span>
+        <span class="info-value" id="modelCount">0</span>
+      </div>
+    </div>
+
+    <!-- 全局设置 -->
+    <div class="card">
+      <div class="card-header">
+        <h2>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          全局设置
+        </h2>
+        <button class="btn btn-ghost btn-sm" onclick="testConnection()" id="testBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          测试连接
+        </button>
+      </div>
+      <div class="field">
+        <label>中转站地址</label>
+        <div class="input-wrap">
+          <input type="text" id="targetUrl" placeholder="https://api.openai.com" spellcheck="false">
+        </div>
+        <div class="hint" id="envUrl"></div>
+      </div>
+      <div class="field">
+        <label>中转站 API Key</label>
+        <div class="input-wrap">
+          <input type="password" id="proxyKey" placeholder="sk-xxx" autocomplete="off" spellcheck="false">
+          <button class="eye" onclick="togglePwd('proxyKey')" title="显示/隐藏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="hint" id="envKey"></div>
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-primary" onclick="saveSettings()" id="saveSettingsBtn">保存设置</button>
+        <div class="test-result" id="testResult"></div>
+      </div>
+    </div>
+
+    <!-- 模型映射 -->
+    <div class="card">
+      <div class="card-header">
+        <h2>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          模型映射
+        </h2>
+        <button class="btn btn-primary btn-sm" onclick="openAddModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          添加映射
+        </button>
+      </div>
+      <div class="hint mapping-hint">
+        Cursor 请求时携带模型名 → 代理根据映射表找到上游模型和后端协议进行转发。
+        <br>建议在 Cursor 中使用 Claude 风格模型名（如 <code>claude-sonnet-4-5-20250929</code>）走 <code>/v1/chat/completions</code>；GPT 风格走 <code>/v1/responses</code>，两种均已支持。
+      </div>
+      <div id="mappingList" class="mapping-list-container">
+        <div class="loading-placeholder">
+          <div class="spinner"></div>
+          <span>加载中...</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- 弹窗 -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">添加模型映射</h3>
+      <button class="btn-icon" onclick="closeModal()" title="关闭">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Cursor 模型名 <span class="required">*</span></label>
+        <div class="input-wrap"><input type="text" id="mName" placeholder="例: claude-sonnet-4-5-20250929" spellcheck="false"></div>
+        <div class="hint">在 Cursor 自定义模型中添加的名称</div>
+      </div>
+      <div class="field">
+        <label>上游实际模型名 <span class="required">*</span></label>
+        <div class="input-wrap"><input type="text" id="mUpstream" placeholder="例: gpt-5.4 或 claude-sonnet-4-5-20250929" spellcheck="false"></div>
+        <div class="hint">发送到中转站的真实模型名称</div>
+      </div>
+      <div class="field">
+        <label>后端类型</label>
+        <div class="input-wrap">
+          <select id="mBackend">
+            <option value="auto">🔮 自动检测</option>
+            <option value="anthropic">🟠 Anthropic (/v1/messages)</option>
+            <option value="openai">🟢 OpenAI (/v1/chat/completions)</option>
+            <option value="responses">🔵 OpenAI Responses (/v1/responses)</option>
+          </select>
+        </div>
+        <div class="hint">
+          <b>自动检测</b>：模型名含 claude → anthropic，其他 → openai<br>
+          <b>anthropic</b>：转为 Anthropic Messages 格式<br>
+          <b>openai</b>：保持 Chat Completions 格式<br>
+          <b>responses</b>：保持 Responses 格式
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field">
+          <label>自定义地址 <span class="optional">可选</span></label>
+          <div class="input-wrap"><input type="text" id="mUrl" placeholder="留空使用全局设置" spellcheck="false"></div>
+        </div>
+        <div class="field">
+          <label>自定义 API Key <span class="optional">可选</span></label>
+          <div class="input-wrap">
+            <input type="password" id="mKey" placeholder="留空使用全局设置" autocomplete="off" spellcheck="false">
+            <button class="eye" onclick="togglePwd('mKey')" title="显示/隐藏">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="modalSaveBtn" onclick="saveMapping()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 确认弹窗 -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h3 id="confirmTitle">确认操作</h3>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeConfirm()">取消</button>
+      <button class="btn btn-danger" id="confirmBtn" onclick="doConfirm()">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-area" id="toasts"></div>
+
+<script src="/static/admin.js"></script>
+</body>
+</html>
